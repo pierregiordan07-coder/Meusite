@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nubank Clone v4</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    
+    <style>
+        :root { --nu-purple: #820ad1; --nu-gray: #f5f5f5; --nu-text: #666; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Roboto', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: #fff; display: flex; justify-content: center; }
+        .app-container { width: 100%; max-width: 400px; background: #fff; min-height: 100vh; position: relative; padding-bottom: 120px; border: 1px solid #eee; }
+        
+        /* SISTEMA DE TELAS */
+        .screen { display: none; min-height: 100vh; background: white; position: absolute; width: 100%; top: 0; left: 0; z-index: 10; }
+        .screen.active { display: block; }
+
+        /* HEADER */
+        .header { background: var(--nu-purple); color: white; padding: 20px 20px 40px; }
+        .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; margin-top: 10px;}
+        .profile-btn { width: 45px; height: 45px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; overflow: hidden; }
+        .header-icons { display: flex; gap: 18px; align-items: center; }
+        .header-icons span { cursor: pointer; font-size: 24px; }
+
+        /* SEÇÕES DA HOME */
+        .section { padding: 25px 20px; border-bottom: 1px solid #eee; cursor: pointer; }
+        .section-title { font-size: 18px; font-weight: 500; display: flex; justify-content: space-between; align-items: center; }
+        .balance { font-size: 22px; font-weight: 700; margin: 10px 0; }
+
+        /* BOTÕES DE AÇÃO */
+        .actions-scroll { display: flex; overflow-x: auto; gap: 15px; padding: 20px; scrollbar-width: none; }
+        .action-item { text-align: center; cursor: pointer; min-width: 80px; }
+        .action-icon { background: var(--nu-gray); width: 75px; height: 75px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; font-weight: bold; }
+        .action-label { font-size: 13px; font-weight: 700; color: #000; }
+
+        /* COMPROVANTE NUBANK (VISUAL BRANCO DETALHADO) */
+        .receipt-full { padding: 20px; background: #fff; color: #000; }
+        .nu-logo- receipt { font-size: 32px; font-weight: 700; color: #333; margin-bottom: 20px; }
+        .receipt-title { font-size: 24px; font-weight: 500; margin-bottom: 10px; }
+        .receipt-date { color: var(--nu-text); margin-bottom: 30px; font-size: 14px;}
+        
+        .receipt-section-title { display: flex; align-items: center; gap: 10px; font-weight: 500; margin: 25px 0 15px 0; border-bottom: 1px solid #f0f0f0; padding-bottom: 10px; }
+        .receipt-data-row { margin-bottom: 15px; }
+        .receipt-data-label { color: var(--nu-text); font-size: 14px; margin-bottom: 3px;}
+        .receipt-data-value { font-size: 16px; color: #333; font-weight: 500; }
+
+        /* BANNERS PROPAGANDA E NOVIDADES */
+        .discover-title { padding: 20px 20px 10px; font-size: 18px; font-weight: 500; }
+        .discover-scroll { display: flex; overflow-x: auto; gap: 15px; padding: 0 20px 40px; scrollbar-width: none; }
+        .discover-card { min-width: 260px; background: var(--nu-gray); border-radius: 12px; overflow: hidden; padding-bottom: 15px; }
+        .discover-img { height: 120px; background: #e5e5e5; display: flex; align-items: center; justify-content: center; }
+
+        /* NAVEGAÇÃO PRETA FLUTUANTE */
+        .bottom-nav { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #000; border-radius: 40px; display: flex; padding: 12px 30px; gap: 40px; z-index: 100; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+        .bottom-nav span { color: #fff; font-size: 26px; opacity: 0.5; cursor: pointer; }
+        .bottom-nav span.active { opacity: 1; }
+
+        /* INPUTS E BOTÕES DO FLUXO */
+        .nu-input { width: 100%; border: none; border-bottom: 2px solid #eee; font-size: 28px; padding: 20px 0; outline: none; font-weight: 700; margin-top: 20px; }
+        .btn-confirm { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); width: 90%; background: var(--nu-purple); color: white; border: none; padding: 18px; border-radius: 30px; font-weight: 700; cursor: pointer; z-index: 100; }
+        .btn-ghost { background: none; border: 1px solid #ddd; color: var(--nu-purple); padding: 15px; border-radius: 30px; width: 100%; font-weight: 700; cursor: pointer; margin-top: 20px; }
+
+        #file-input { display: none; }
+
+        /* --- ANIMAÇÃO DE CARREGAMENTO ADICIONADA AQUI --- */
+        .spinner {
+            border: 4px solid var(--nu-gray);
+            border-top: 4px solid var(--nu-purple);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    
+    <div id="screen-home" class="screen active">
+        <header class="header">
+            <div class="header-top">
+                <div class="profile-btn" onclick="document.getElementById('file-input').click()">
+                    <div id="profile-pic"><span class="material-symbols-outlined">person</span></div>
+                    <input type="file" id="file-input" accept="image/*" onchange="uploadFoto(event)">
+                </div>
+                <div class="header-icons">
+                    <span class="material-symbols-outlined" onclick="toggleFullScreen()">fullscreen</span>
+                    <span class="material-symbols-outlined" id="eye-icon" onclick="toggleSaldo()">visibility</span>
+                    <span class="material-symbols-outlined">help</span>
+                    <span class="material-symbols-outlined">person_add</span>
+                </div>
+            </div>
+            <div style="font-weight: 700; font-size: 20px; cursor: pointer;" onclick="mudarNome()">Olá, <span id="label-nome">Usuário</span></div>
+        </header>
+
+        <div class="section" onclick="mudarSaldo()">
+            <div class="section-title">Conta <span class="material-symbols-outlined">chevron_right</span></div>
+            <div class="balance" id="display-saldo">R$ 1.234,56</div>
+        </div>
+
+        <div class="actions-scroll">
+            <div class="action-item"><div class="action-icon">PIX</div><span class="action-label">Área Pix</span></div>
+            <div class="action-item" onclick="abrirTela('screen-transfer-val')">
+                <div class="action-icon"><span class="material-symbols-outlined">move_up</span></div>
+                <span class="action-label">Transferir</span>
+            </div>
+            <div class="action-item"><div class="action-icon"><span class="material-symbols-outlined">barcode_scanner</span></div><span class="action-label">Pagar</span></div>
+            <div class="action-item"><div class="action-icon"><span class="material-symbols-outlined">account_balance</span></div><span class="action-label">Depositar</span></div>
+        </div>
+
+        <div class="section" style="padding-top: 15px;">
+            <div class="section-title">Cartão de crédito <span class="material-symbols-outlined">chevron_right</span></div>
+            <p style="color: var(--nu-text); font-size: 14px; margin-top: 10px;">Fatura fechada</p>
+            <div class="balance">R$ 54,98</div>
+            <p style="color: var(--nu-text); font-size: 13px; margin-top: 5px;">Limite disponível de R$ 800,00</p>
+        </div>
+
+        <h2 class="discover-title">Descubra mais</h2>
+        <div class="discover-scroll">
+            <div class="discover-card">
+                <div class="discover-img">
+                    <span class="material-symbols-outlined" style="font-size: 45px; color: var(--nu-purple);">health_and_safety</span>
+                </div>
+                <div style="padding: 15px;">
+                    <p style="font-weight: 700; margin-bottom: 5px;">Seguro de vida</p>
+                    <p style="color: var(--nu-text); font-size: 14px;">Cuide de quem você ama de um jeito simples.</p>
+                    <button style="background: rgba(130, 10, 209, 0.1); color: var(--nu-purple); border: none; padding: 10px 20px; border-radius: 20px; font-weight: 700; margin-top: 15px; cursor: pointer;">Conhecer</button>
+                </div>
+            </div>
+            <div class="discover-card">
+                <div class="discover-img">
+                    <span class="material-symbols-outlined" style="font-size: 45px; color: var(--nu-purple);">savings</span>
+                </div>
+                <div style="padding: 15px;">
+                    <p style="font-weight: 700; margin-bottom: 5px;">Caixinhas</p>
+                    <p style="color: var(--nu-text); font-size: 14px;">Guarde dinheiro para os seus planos renderem.</p>
+                    <button style="background: rgba(130, 10, 209, 0.1); color: var(--nu-purple); border: none; padding: 10px 20px; border-radius: 20px; font-weight: 700; margin-top: 15px; cursor: pointer;">Guardar</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-nav">
+            <span class="material-symbols-outlined active">swap_vert</span>
+            <span class="material-symbols-outlined">paid</span>
+            <span class="material-symbols-outlined">shopping_bag</span>
+        </div>
+    </div>
+
+    <div id="screen-transfer-val" class="screen">
+        <div style="padding: 20px; padding-top: 40px;"><span class="material-symbols-outlined" onclick="irHome()">close</span>
+            <h2 style="margin-top: 20px;">Quanto você quer transferir?</h2>
+            <input type="number" id="input-valor" class="nu-input" placeholder="R$ 0,00" value="60.09">
+        </div>
+        <button class="btn-confirm" onclick="abrirTela('screen-transfer-dest')">Continuar</button>
+    </div>
+
+    <div id="screen-transfer-dest" class="screen">
+        <div style="padding: 20px; padding-top: 40px;"><span class="material-symbols-outlined" onclick="abrirTela('screen-transfer-val')">arrow_back</span>
+            <h2 style="margin-top: 20px;">Para quem?</h2>
+            <input type="text" id="input-destino" class="nu-input" placeholder="Nome completo" value="Isabel Gonçalves">
+        </div>
+        <button class="btn-confirm" onclick="confirmarEnvio()">Confirmar Envio</button>
+    </div>
+
+    <div id="screen-loading" class="screen">
+        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh;">
+            <div class="spinner"></div>
+            <h2 style="font-weight: 500; font-size: 20px;">Enviando...</h2>
+        </div>
+    </div>
+
+    <div id="screen-success" class="screen">
+        <div style="padding: 20px; padding-top: 40px;"><span class="material-symbols-outlined" onclick="irHome()">close</span></div>
+        <div style="padding: 20px; text-align: left;">
+            <div style="margin: 40px 0;">
+                <span class="material-symbols-outlined" style="font-size: 80px; color: #2ecc71;">check_circle</span>
+            </div>
+            <h1 style="font-size: 28px; margin-bottom: 30px;">Transferência concluída</h1>
+            
+            <div style="display: flex; justify-content: space-between; padding: 15px 0; border-bottom: 1px solid #eee;"><span>Para</span><span id="succ-nome" style="font-weight: 500;">Isabel Gonçalves</span></div>
+            <div style="display: flex; justify-content: space-between; padding: 15px 0; border-bottom: 1px solid #eee;"><span>Valor enviado</span><span id="succ-valor" style="font-weight: 500;">R$ 60,09</span></div>
+            <div style="display: flex; justify-content: space-between; padding: 15px 0; border-bottom: 1px solid #eee;"><span>Quando</span><span style="font-weight: 500;">Agora</span></div>
+
+            <button class="btn-ghost" onclick="abrirTela('screen-receipt-full')">
+                <span class="material-symbols-outlined" style="vertical-align: middle; font-size: 18px;">description</span> Abrir comprovante
+            </button>
+        </div>
+    </div>
+
+    <div id="screen-receipt-full" class="screen">
+        <div style="padding: 20px; padding-top: 40px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee;">
+            <span class="material-symbols-outlined" onclick="abrirTela('screen-success')">close</span>
+            <span style="font-weight: 700; font-size: 18px;">Comprovante</span>
+            <span class="material-symbols-outlined">share</span>
+        </div>
+        
+        <div class="receipt-full">
+            <div class="nu-logo-receipt" style="color: #333; font-weight: 700; font-size: 32px; margin-bottom: 20px;">nu</div>
+            <h2 class="receipt-title">Comprovante de transferência</h2>
+            <p class="receipt-date">05 MAI. 2026 - 22:10:33</p>
+
+            <div class="receipt-data-row">
+                <p class="receipt-data-label">Valor</p>
+                <p class="receipt-data-value" id="rec-valor" style="font-weight: 700;">R$ 60,09</p>
+            </div>
+            <div class="receipt-data-row">
+                <p class="receipt-data-label">Tipo de transferência</p>
+                <p class="receipt-data-value">Pix</p>
+            </div>
+
+            <div class="receipt-section-title"><span class="material-symbols-outlined">south_west</span> Destino</div>
+            <div class="receipt-data-row"><p class="receipt-data-label">Nome</p><p class="receipt-data-value" id="rec-nome">Isabel Gonçalves</p></div>
+            <div class="receipt-data-row"><p class="receipt-data-label">CPF</p><p class="receipt-data-value">***.015.525-**</p></div>
+            <div class="receipt-data-row"><p class="receipt-data-label">Instituição</p><p class="receipt-data-value">BANCO ORIGINAL</p></div>
+
+            <div class="receipt-section-title"><span class="material-symbols-outlined">north_east</span> Origem</div>
+            <div class="receipt-data-row"><p class="receipt-data-label">Nome</p><p class="receipt-data-value" id="rec-origem-nome">Usuário</p></div>
+            <div class="receipt-data-row"><p class="receipt-data-label">Instituição</p><p class="receipt-data-value">NU PAGAMENTOS - IP</p></div>
+
+            <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee; text-align: left;">
+                <p class="receipt-data-label">ID da transação</p>
+                <p style="color: var(--nu-text); font-size: 12px; word-break: break-all;">bee43ff7-217a-4021-8843-16bd86d3e3a4</p>
+                
+                <p style="color: var(--nu-purple); font-weight: 700; margin-top: 20px;">Me ajuda <span class="material-symbols-outlined" style="vertical-align: middle; font-size: 16px;">arrow_forward</span></p>
+                <p style="font-size: 11px; color: #888; margin-top: 15px;">Ouvidoria: 0800 887 0463, atendimento em dias úteis, das 09h às 18h (horário de São Paulo).</p>
+            </div>
+        </div>
+        <button class="btn-confirm" style="background: #f0f0f0; color: black;" onclick="irHome()">Voltar ao início</button>
+    </div>
+
+</div>
+
+<script>
+    let app = { nome: "Usuário", saldo: 1234.56, visivel: true };
+
+    function toggleFullScreen() {
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen();
+        } else {
+            if (document.exitFullscreen) {
+                document.exitFullscreen();
+            }
+        }
+    }
+
+    function update() {
+        document.getElementById('label-nome').innerText = app.nome;
+        document.getElementById('rec-origem-nome').innerText = app.nome; 
+        const s = document.getElementById('display-saldo');
+        if(app.visivel) {
+            s.innerText = "R$ " + app.saldo.toLocaleString('pt-BR', {minimumFractionDigits: 2});
+            document.getElementById('eye-icon').innerText = "visibility";
+        } else {
+            s.innerText = "••••";
+            document.getElementById('eye-icon').innerText = "visibility_off";
+        }
+    }
+
+    function mudarNome() {
+        let n = prompt("Como você quer ser chamado?", app.nome);
+        if (n) { app.nome = n; update(); }
+    }
+
+    function toggleSaldo() { app.visivel = !app.visivel; update(); }
+    function abrirTela(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+    function irHome() { abrirTela('screen-home'); }
+
+    // --- FUNÇÃO MODIFICADA PARA TER TEMPO DE CARREGAMENTO ---
+    function confirmarEnvio() {
+        const v = parseFloat(document.getElementById('input-valor').value);
+        const n = document.getElementById('input-destino').value;
+        
+        // Vai para a tela de carregamento primeiro
+        abrirTela('screen-loading');
+
+        // Espera 2 segundos (2000 milissegundos) e depois processa
+        setTimeout(() => {
+            app.saldo -= v;
+            
+            // Atualiza telas de sucesso e comprovante
+            document.getElementById('succ-nome').innerText = n;
+            document.getElementById('rec-nome').innerText = n;
+            document.getElementById('succ-valor').innerText = "R$ " + v.toLocaleString('pt-BR', {minimumFractionDigits: 2});
+            document.getElementById('rec-valor').innerText = "R$ " + v.toLocaleString('pt-BR', {minimumFractionDigits: 2});
+            
+            update();
+            abrirTela('screen-success'); // Abre a tela final de sucesso
+        }, 2000);
+    }
+
+    function uploadFoto(event) {
+        const reader = new FileReader();
+        reader.onload = () => {
+            document.getElementById('profile-pic').innerHTML = `<img src="${reader.result}" style="width:100%;height:100%;object-fit:cover;">`;
+        };
+        reader.readAsDataURL(event.target.files[0]);
+    }
+
+    function mudarSaldo() {
+        let s = prompt("Digite o novo saldo:");
+        if(s) { app.saldo = parseFloat(s); update(); }
+    }
+
+    update();
+</script>
+</body>
+</html>
